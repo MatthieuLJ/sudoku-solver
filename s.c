@@ -2,6 +2,9 @@
 #include <stdlib.h>
 
 unsigned char main_table[9][9];
+// tables for storing options
+// 0 means it's possible
+// the first index of the table is for that digit in the cell [i][j]
 unsigned char temp_table[9][9][9];
 
 void print_table(unsigned char table[9][9]) {
@@ -10,6 +13,157 @@ void print_table(unsigned char table[9][9]) {
   for (i = 0; i < 9; i++) {
     for (j = 0; j < 9; j++) {
       printf("%d ", table[i][j]);
+    }
+    printf("\n");
+  }
+}
+
+void pretty_print() {
+  char i, j;
+
+  for (i = 0; i < 37; i++) {
+    switch (i) {
+      case 1:
+      case 5:
+      case 9:
+      case 13:
+      case 17:
+      case 21:
+      case 25:
+      case 29:
+      case 33:
+        // either empty if the cell is filles or options for 1,2,3
+        for (j = 0; j < 9; j++) {
+          if (j == 0) {
+            printf("║");
+          }
+          if (main_table[(i - 1) / 4][j] != 0) {
+            printf("   ");
+          } else {
+            if (temp_table[0][(i - 1) / 4][j] == 0) {
+              printf("1");
+            } else {
+              printf(" ");
+            }
+            if (temp_table[1][(i - 1) / 4][j] == 0) {
+              printf("2");
+            } else {
+              printf(" ");
+            }
+            if (temp_table[2][(i - 1) / 4][j] == 0) {
+              printf("3");
+            } else {
+              printf(" ");
+            }
+          }
+          if ((j - 2) % 3 == 0) {
+            printf("║");
+          } else {
+            printf("│");
+          }
+        }
+        break;
+      case 2:
+      case 6:
+      case 10:
+      case 14:
+      case 18:
+      case 22:
+      case 26:
+      case 30:
+      case 34:
+        // either mostly empty or the value if the cell is filles
+        // or options for 4,5,6
+        for (j = 0; j < 9; j++) {
+          if (j == 0) {
+            printf("║");
+          }
+          if (main_table[(i - 1) / 4][j] != 0) {
+            printf(" ");
+            printf("%d", main_table[(i - 1) / 4][j]);
+            printf(" ");
+          } else {
+            if (temp_table[3][(i - 1) / 4][j] == 0) {
+              printf("4");
+            } else {
+              printf(" ");
+            }
+            if (temp_table[4][(i - 1) / 4][j] == 0) {
+              printf("5");
+            } else {
+              printf(" ");
+            }
+            if (temp_table[5][(i - 1) / 4][j] == 0) {
+              printf("6");
+            } else {
+              printf(" ");
+            }
+          }
+          if ((j - 2) % 3 == 0) {
+            printf("║");
+          } else {
+            printf("│");
+          }
+        }
+        break;
+      case 3:
+      case 7:
+      case 11:
+      case 15:
+      case 19:
+      case 23:
+      case 27:
+      case 31:
+      case 35:
+        // either empty if the cell is filles or options for 7,8,9
+        for (j = 0; j < 9; j++) {
+          if (j == 0) {
+            printf("║");
+          }
+          if (main_table[(i - 1) / 4][j] != 0) {
+            printf("   ");
+          } else {
+            if (temp_table[6][(i - 1) / 4][j] == 0) {
+              printf("7");
+            } else {
+              printf(" ");
+            }
+            if (temp_table[7][(i - 1) / 4][j] == 0) {
+              printf("8");
+            } else {
+              printf(" ");
+            }
+            if (temp_table[8][(i - 1) / 4][j] == 0) {
+              printf("9");
+            } else {
+              printf(" ");
+            }
+          }
+          if ((j - 2) % 3 == 0) {
+            printf("║");
+          } else {
+            printf("│");
+          }
+        }
+        break;
+      case 4:
+      case 8:
+      case 16:
+      case 20:
+      case 28:
+      case 32:
+        printf("╟───┼───┼───╫───┼───┼───╫───┼───┼───╢");
+        break;
+      case 12:
+      case 24:
+        printf("╠═══╪═══╪═══╬═══╪═══╪═══╬═══╪═══╪═══╣");
+        break;
+      case 0:
+        printf("╔═══╤═══╤═══╦═══╤═══╤═══╦═══╤═══╤═══╗");
+        break;
+      case 36:
+        printf("╚═══╧═══╧═══╩═══╧═══╧═══╩═══╧═══╧═══╝");
+        break;
     }
     printf("\n");
   }
@@ -574,7 +728,7 @@ void find_tierces_on_column_x(unsigned char table[9][9][9], char column) {
                   if ((table[i][m][column] == 0) ||
                       (table[j][m][column] == 0) || (table[k][m][column] == 0))
                     printf(
-                        "found one tierce on line %d, index %d and %d and %d "
+                        "found one tierce on column %d, index %d and %d and %d "
                         "for values %d and %d and %d\n",
                         column, index1, index2, l, i + 1, j + 1, k + 1);
                   table[i][m][column] = 1;
@@ -738,10 +892,15 @@ int main(int argc, void* argv[]) {
   char hole = 1;
   char changed = 0;
 
-  if (argc != 2) exit(-1);
+  char tmp_changed = 0;
+
+  if (argc != 2) {
+    printf("give me some input!");
+    exit(-1);
+  }
   parse_input((char*)argv[1]);
   printf("input :\n");
-  print_table(main_table);
+  pretty_print();
 
   while (hole) {
     hole = 0;
@@ -760,17 +919,25 @@ int main(int argc, void* argv[]) {
         }
       }
     }
-    printf("test %d :\n", test);
-    print_table(temp_table[test - 1]);
+
+    printf("test for digit %d :\n", test);
+    // print_table(temp_table[test-1]);
     find_forced_lines(temp_table[test - 1]);
     find_forced_columns(temp_table[test - 1]);
     find_forced_square_on_line(temp_table[test - 1]);
     find_forced_square_on_column(temp_table[test - 1]);
-    changed |= find_unique_line(temp_table[test - 1], main_table, test);
-    changed |= find_unique_column(temp_table[test - 1], main_table, test);
-    changed |= find_unique_square(temp_table[test - 1], main_table, test);
+    tmp_changed |= find_unique_line(temp_table[test - 1], main_table, test);
+    tmp_changed |= find_unique_column(temp_table[test - 1], main_table, test);
+    tmp_changed |= find_unique_square(temp_table[test - 1], main_table, test);
+    if (tmp_changed) {
+      pretty_print();
+      tmp_changed = 0;
+      changed = 1;
+    }
     test++;
     if (test == 10) {
+      pretty_print();
+
       if (!changed) {
         if (find_unique_possibility(temp_table, main_table) == 0) {
           find_pairs_on_line(temp_table);
@@ -781,28 +948,38 @@ int main(int argc, void* argv[]) {
           find_fortes_on_column(temp_table);
 
           char changed2, changed3;
+          char tmp_changed2 = 0;
           do {
             changed2 = 0;
             for (i = 1; i < 10; i++) {
               printf("test2 %d :\n", i);
-              print_table(temp_table[i - 1]);
+              // print_table(temp_table[i-1]);
               find_forced_lines(temp_table[i - 1]);
               find_forced_columns(temp_table[i - 1]);
               find_forced_square_on_line(temp_table[i - 1]);
               find_forced_square_on_column(temp_table[i - 1]);
-              changed2 |= find_unique_line(temp_table[i - 1], main_table, i);
-              changed2 |= find_unique_column(temp_table[i - 1], main_table, i);
-              changed2 |= find_unique_square(temp_table[i - 1], main_table, i);
+              tmp_changed2 |=
+                  find_unique_line(temp_table[i - 1], main_table, i);
+              tmp_changed2 |=
+                  find_unique_column(temp_table[i - 1], main_table, i);
+              tmp_changed2 |=
+                  find_unique_square(temp_table[i - 1], main_table, i);
+              if (tmp_changed2) {
+                pretty_print();
+                tmp_changed2 = 0;
+                changed2 = 1;
+              }
             }
-            printf("now :\n");
-            print_table(main_table);
+            // printf("now :\n");
+            // print_table(main_table);
             changed3 |= changed2;
           } while (changed2);
 
           if (!changed3) {
             if (find_unique_possibility(temp_table, main_table) == 0) {
               printf("stuck :\n");
-              print_table(main_table);
+              // print_table(main_table);
+              pretty_print();
               exit(0);
             }
           }
@@ -811,8 +988,8 @@ int main(int argc, void* argv[]) {
       test = 1;
       changed = 0;
     }
-    printf("now :\n");
-    print_table(main_table);
+    // printf("now :\n");
+    // print_table(main_table);
   }
   printf("now :\n");
   print_table(main_table);
